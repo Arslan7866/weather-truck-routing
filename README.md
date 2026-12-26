@@ -2,9 +2,11 @@
 
 A full-stack web app that helps a truck dispatcher choose the safest of three routes based on weather along the way, the load weight and the travel time.
 
+**Live app:** [https://weather-truck-routing-liard.vercel.app](https://weather-truck-routing-liard.vercel.app)
+
 - **Backend:** Django 6 + Django REST Framework. Geocoding, routing, weather sampling, risk classification and route recommendation.
 - **Frontend:** React 19 + Vite + Leaflet. Route cards, colour-coded checkpoints and a canvas weather heatmap with a 0-48 hour forecast slider.
-- **Deployment:** one web service. Django serves both `/api/...` and the built React app through WhiteNoise.
+- **Deployment:** Vercel serves the built React app as static files and runs `/api/...` as a Django serverless function. The Docker deployment runs one web service where Django serves both the API and the React app through WhiteNoise.
 
 ## Features
 
@@ -198,7 +200,15 @@ The tests cover every wind, rain and snow threshold boundary, every load rule (i
 
 ## Deployment
 
-The app runs as a single service on Render, Railway, Koyeb or any Docker host.
+### Vercel
+
+The live app is deployed as a single Vercel project. `vercel.json` builds the React frontend, serves `frontend/dist` statically and routes `/api/...` to the Django WSGI application in `api/index.py`.
+
+    npx vercel --prod
+
+### Other hosts
+
+The app can also run as a single service on Render, Railway, Koyeb or any Docker host.
 
 - **Render:** `render.yaml` is included. Create a Blueprint from the repository, or set the build command to `pip install -r requirements.txt && cd frontend && npm ci && npm run build && cd .. && python manage.py collectstatic --noinput` and the start command to `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`.
 - **Railway / Koyeb:** the `Dockerfile` builds the frontend and runs gunicorn. `Procfile` is also included for buildpack deploys (build the frontend first).

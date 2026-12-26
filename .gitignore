@@ -8,3 +8,6 @@ frontend/dist/
 .env
 verification/*.png
 .DS_Store
+.vercel
+.env.local
+.env*
